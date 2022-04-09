@@ -1,8 +1,9 @@
 package algo;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
-
 import Jama.Matrix;
+
 /**
  * A class defining an instance of the problem containing: <br>
  * -) the coordinates of vertices <br>
@@ -124,16 +125,31 @@ public class Instance {
       }
     
     public DualGraph computeDual() {
-    	LinkedList<Integer>[] adj = new LinkedList[m];
-    	for (int i=0; i<m; ++i) {
-            adj[i] = new LinkedList<Integer>();
+        ArrayList<Integer>[] adj = new ArrayList[m];
+        for (int i=0; i<m; ++i) {
+            adj[i] = new ArrayList<Integer>();
             for (int j=0; j<i; j++) {
-            	if (cross(i, j)) {
-            		adj[i].add(j);
-            	}
+                if (cross(i, j)) {
+                    adj[i].add(j);
+                }
             }
         }
-    	DualGraph G = new DualGraph(m, adj, 1);
-    	return G;
+        DualGraph G = new DualGraph(m, adj, 1);
+        return G;
+    }
+
+    public DualGraph computeDualDsatur() {
+        ArrayList<Integer>[] adj = new ArrayList[m];
+        for (int i=0; i<m; ++i) {
+            adj[i] = new ArrayList<Integer>();
+            for (int j=0; j<i; j++) {
+                if (cross(i, j)) {
+                    adj[i].add(j);
+                    adj[j].add(i);
+                }
+            }
+        }
+        DualGraph G = new DualGraph(m, adj);
+        return G;
     }
 }

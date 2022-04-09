@@ -41,25 +41,24 @@ public class Optimize {
 			algo = new MyBestAlgorithm(instance); // define here your best algorithm
 			Instant i2 = c.instant();
 			Duration d1 = Duration.between(i1, i2);
-			System.out.println("Temps de lecture de l'input json et crÃ©ation de l'instance : " + d1.getSeconds() + "s");
+			System.out.println("Temps de lecture de l'input json et création de l'instance : " + d1.getSeconds() + "s");
 			sol = algo.run(); // run the algorithm and compute a solution
 			Instant i3 = c.instant();
 			Duration d2 = Duration.between(i2, i3);
-			System.out.println("Temps total d'execution de l'algorithme (run) : " + d2.getSeconds() + "s");
+			System.out.println("Temps total d'exécution de l'algorithme (run) : " + d2.getSeconds() + "s");
 			boolean check = sol.isValid(); // check whether the solution is valid
 			Instant i4 = c.instant();
 			Duration d3 = Duration.between(i3, i4);
-			System.out.println("Temps de vÃ©rification de la solution : " + d3.getSeconds() + "s");
+			System.out.println("Temps de vérification de la solution : " + d3.getSeconds() + "s");
 			System.out.println(sol.toString());
 			if (check == false)
 				throw new Error("Error: the solution is not valid");
-			String outputname = "output_" + sol.instance.id + ".json";
+			String outputname = "./output/greedy/output_greedy_" + sol.instance.id + ".json";
 			IO.saveSolutionToJSON(sol, outputname); // export the solution to JSON format
 			IO.checkOutputFile(outputname, instance); // check the output format
 			Instant i5 = c.instant();
 			Duration d4 = Duration.between(i4, i5);
-			System.out.println("Temps de crÃ©ation de l'output json : " + d4.getSeconds() + "s");
-			System.out.println("This is the solution :");
+			System.out.println("Temps de création de l'output json : " + d4.getSeconds() + "s");
 		}
 	}
 

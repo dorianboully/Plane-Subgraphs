@@ -1,0 +1,11 @@
+./instances/small.json
+./instances/vispecn2518.instance.json
+./instances/rvispecn2615.instance.json
+./instances/sqrpecn3020.instance.json
+./instances/reecn3382.instance.json
+./instances/rsqrp4641.instance.json
+./instances/rvisp5013.instance.json
+./instances/sqrp7730.instance.json
+./instances/vispecn26025.instance.json
+./instances/visp26405.instance.json
+./instances/sqrpecn30017.instance.json
