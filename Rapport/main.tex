@@ -1,0 +1,365 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amscd}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usepackage[]{algorithm2e}
+\usepackage{pgf}
+\usepackage{graphicx}
+\usepackage[top=3.5cm, bottom=3.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{amsmath,textcomp,amssymb,geometry,graphicx,enumerate, amsthm, pgfplots}
+\usepackage{listings}
+
+\lstset{
+  extendedchars=true,
+  literate={é}{{\'e}}1,
+}
+
+% Listings de code
+\usepackage[cache=false]{minted} % package de coloration syntaxique pour les listings de code. Utilise la librairie pygments de python. L'option cache=false semble nécessaire pour que le document se compile sans erreur.
+\usepackage[breakable]{tcolorbox} % Cadres (pour les listings de code, théorèmes, ...)
+\tcbuselibrary{skins, minted}
+
+% Paramétrage de l'environnement de listings Python.
+\colorlet{frame}{red!75!black}
+\colorlet{bg}{red!3!white}
+\colorlet{numbg}{blue!20!red!20!white}
+%
+\newtcblisting{myjs}{
+    listing engine=minted,  % ------ Utilise minted
+    minted style=emacs,     % ------ Style de coloration
+    minted language=js, % ------ Langage de programmation
+    minted options={
+        fontsize=\small,    % ------ Taille de police
+        breaklines,         % ------ Autorise à passer à la ligne dans le code
+        autogobble,         % ------ Indentation automatique en cas d'un code mal indenté (par exemple suite à un copier-coller)
+        linenos,            % ------ Affiche les numéros de lignes
+        firstnumber=last,   % ------ Evite de reprendre la numérotation à zéro lorsqu'on ferme et qu'on rouvre l'environnement
+        numbersep=3mm       % ------ Marge numéros de lignes
+    },
+    breakable,              % ------ Permet d'aller à la page suivante dans un listing
+    colback=bg,             % ------ Couleur du background
+    colframe=frame,         % ------ Couleur du cadre
+    listing only,           % ------ Pas de titre       
+    left=7mm,               % ------ Marge
+    enhanced,               % ------ Donne l'ordre de dessiner le cadre avec des commandes Tikz (ie. traduit les commandes de dessin du package en commandes Tikz)
+    overlay={               % ------ Bandeau vertical pour les numéros
+        \begin{tcbclipinterior}
+            \fill[numbg] (frame.south west) rectangle ([xshift=7mm]frame.north west);
+        \end{tcbclipinterior}
+    }
+}
+
+\title{Minimum Partition into Plane Subgraphs}
+\author{Gabriel Chan, Dorian Boully}
+\date{February 2022}
+
+\newcommand{\hdim}{\text{\textup{hdim}}\,}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\CC}{\mathfrak{C}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\U}{\mathbb{U}}
+\newcommand{\HHH}{\mathbb{H}}
+\newcommand{\B}{\mathfrak{B}}
+\newcommand{\bB}{\mathfrak{b}}
+\newcommand{\n}{\mathfrak{n}}
+\newcommand{\g}{\mathfrak{g}}
+\newcommand{\h}{\mathfrak{h}}
+\newcommand{\m}{\mathfrak{m}}
+\newcommand{\z}{\mathfrak{z}}
+\newcommand{\aA}{\mathfrak{a}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\eps}{\varepsilon}
+
+
+\newtheorem{Code}{Code}[section]
+\begin{document}
+
+\maketitle
+\section{Introduction}
+In the following work, we don't use the \verb|jdg|  package which is only useful for the representation of the graph possible with the class \textit{GraphViewer}. Instead we use the instance class as a representation of a graph.
+
+\section{Description and Analysis of the Solution}
+
+Let G = (V,E) a graph. In our case since we are given a representation of our graph, a vertex v is a point in the real plane. Let $c$ be a vertex-coloring algorithm.
+Thus  $V \subset \mathbb{R}^2$,  $E \subset \mathbb{R}^2 \times \mathbb{R}^2$.
+
+\begin{algorithm}[H]
+ \KwData{Graph G in JSON format}
+ \KwResult{Crossing-free coloration of the edges of G in JSON format}
+ create H new graph, which vertexes are the edges of G\;
+ \For{ all edges e and f of G}{
+  \eIf{e and f cross}{
+   create an edge between e and f in the graph H\;
+   }{}
+ }
+ Apply the graph coloring algorithm $c$ on H\;
+ \Return{Coloration of the edges of G in JSON format \\ \quad}
+\end{algorithm}
+
+
+
+\textbf{Remark} 
+\begin{itemize}
+    \item We want to have a partition of the edges. This is trivially equivalent to assigning to each edges a color (an integer value).
+    \item Since the problem of minimum partition into plane subgraphs is equivalent to the problem minimum vertex-coloring problem it is NP-complete.
+\end{itemize}
+\subsection{Correctness}
+
+\begin{proof}
+Let C be the array of the colors (int) returned by the algorithm, so that if $e \in E$, $C[e]$ is the color attributed to the edge e. \newline
+Let $a,b \in E$ be two edges of G, if $C[a] \neq C[b]$ then a and b are in different subgraphs. Else, $C[a] = C[b]$, thus a and b aren't neighbours in the graph H ($c$ is a vertex-coloring algorithm). Ergo, a and b do not cross by construction of the dual graph H. \newline
+Thus the partition is crossing-free.
+
+\end{proof}
+
+\subsection{Cross function}
+Firstly we need a function testing if two given edges actually crosses in the representation of the graph. 
+\newline
+Let $e=(x,y)$ and $e'=(x',y')$ be two edges of G. 
+e and e' cross if and only if:
+\[
+  \exists t, t' \in \mathbb{R} \left\{
+    \begin{array}{ll}
+        (1-t)x +t y = (1-t')x' + t' y'\\
+        0<t<1 \\
+        0<t'<1 \\
+    \end{array}
+  \right.
+\]
+
+Thus in order to check if e and e' cross, we simply need to resolve the following linear system: 
+$$ AX = B$$ where, 
+$$ A = \begin{pmatrix}
+y_1 -x_1 & -(y'_1 -x'_1)    \\
+y_2 - x_2 & -(y'_2 -x'_2) \\
+\end{pmatrix}, X = \begin{pmatrix}
+t    \\
+t' \\
+\end{pmatrix}, B = \begin{pmatrix}
+x'_1 - x_1    \\
+x'_2 - x_2 \\
+\end{pmatrix} $$
+And check if the coefficients found of X are strictly between 0 and 1.
+
+
+
+
+\begin{itemize}
+\item \textbf{Name of the Algorithm:} \textit{Cross}
+ \item \textbf{Class:} Instance
+ \item \textbf{Library used:} Jama
+ \item \textbf{Entry:} 2 Edges e and f
+ \item \textbf{Output:} Boolean, return true if and only if e and f cross with the aforementioned method
+ \item \textbf{Time complexity:} $\mathcal{O}(1)$
+
+\end{itemize}
+
+
+\subsection{Dual Graph}
+The graph G is represented as an \textit{instance}.  \newline
+To represent the dual graph H, we created the following class \textbf{DualGraph}. \newline 
+It has the following attributes: 
+\begin{itemize}
+    \item $int$ \textbf{m} the number of vertices of H, which is also the number of edges of G
+    \item $LinkedList<Integer>[]$ \textbf{adj}, an array of LinkedList of Integers. For any integer i between 0 and m-1, $adj[i]$ will contain the neighboors of the vertex i.
+    \item $int$ \textbf{numColors} will represent the number of colors necessary for the vertex-coloring algorithm
+\end{itemize}
+
+To effectively have a valid dual graph for our algorithm, we need to build our list of adjacency \textbf{adj}. \newline
+For this, we go through every pairs of edges in G: a and b. 
+If \textit{Cross}(a,b) is true then we add to adj[a] the edge b. 
+
+\textbf{Time complexity}: $\mathcal{O}(m^2)$, we call $m^2$ times the function \textit{Cross}.
+
+\subsection{Coloration}
+
+Now that we have our dual graph H. We can define $c$, our vertex-coloring algorithm.  If we note $\Delta(H)$ the degree of the graph H, that is to say the maximum of the degree of its vertices. We begin with the greedy algorithm, which ensures that the number of colors necessary to color H is lower than $\Delta(H)+1$.
+
+\begin{algorithm}[H]
+
+ \KwData{Dual Graph H, $|V| = m $}
+ \KwResult{$Array[m]$ of the colors attributed to the vertexes of H}
+ Let \textit{Color} be an $Array[m]$;\\
+ \For{ all v in V}{
+  We find the colors already attributed to the neighbors of v that we keep in an array $Col_v$\;
+  We then find the smallest integer $n_v$ not belonging to $Col_v$\;
+  $\textit{Color}[v]=n_v$;\
+ }
+ \Return{\textit{Color}}
+\end{algorithm}
+
+\textbf{Correctness}
+The greedy algorithm returns a coloration of H. In deed, every vertex is colorized. If two vertexes $ v_{1}$ and $ v_{2}$ are neighbors, without loss of generality we can suppose that $ v_{1}$ is treated before $ v_{2}$. The algorithm attributes the color $ c_{1}$ to $ v_{1}$, and then $ v_{2}$ is treated, the algorithm chooses $ c_{2}$ which does not belong to the colors already attributed to the neighbors of $ v_{2}$. Thus $ c_{2} \neq c_{1}$.
+
+The coloration uses at most $ \Delta H+1 $  colors. In deed, if that wasn't the case we would have a vertex v which color would be greater than $ \Delta H+1$ .
+
+Thus its neighbors would y use $ \Delta H+1$ different colors. However this  vertex v has at most $\Delta H$ neighbors, that is a contradiction. \newline
+\textbf{Time complexity}
+We implemented the array $Col_v$ the following way : we used a boolean array of size $m$ such that $Col_v[i]$ is true if and only if the color $i$ is not already being used by any of $v$'s neighbours. The size $m$ is sufficient since we need at most $\Delta H \leqslant m$ colors to compute our solution. We then give $v$ the index of the first cell of $Col_v$ that is equal to $true$. We can now compute the time complexity of the coloration algorithm. The creation of the array $Color$ takes an order of $m$ operations. We then have $m$ iterations of the \textbf{For} loop. Each iteration takes a time $m$ to create and fill the array $Col_v$, plus at most $\Delta v$ (the degree of $v$) operations to find the smallest color available. This sums up to $\mathcal{O}(m^2 + 2\times \text{number of crossings edges in G}) = \mathcal{O}(m^2)$ since the number of crossing edges in $G$ is equal to the number of edges in H.
+\subsection{Time Complexity}
+
+\textbf{Time Complexity} The complexity of our algorithm is thus: $ \mathcal{O} ( m^2 + m^2 + 2\times \text{number of crossings edges in G}) = \mathcal{O}(m^2)$.
+
+\textbf{Remark} We note the edges of G as integers between 0 and $m-1$.\newline
+Given the greedy vertex-coloring algorithm, when constructing the dual Graph of G, we only need to go through every ordered pairs (i,j) $i<j$ and check if i and j cross. If so, we add i (the smallest edge) to $adj[j]$. \newline
+As such, the time complexity of the construction of H is now $\frac{m(m-1)}{2}$, which significantly reduces the time of creation of the dual graph. \newline \newline
+\begin{proof}
+In deed, the proof above remains correct if we ensure that we go through the edges in a non-decreasing manner. Ensuring that if $i$ and $j$ are two edges, such that $ i<j$, j will be treated after i in the algorithm.
+\end{proof}
+
+\subsection{is Valid}
+
+To test if the coloring is valid we simply go through every ordered pair of edges (i,j), $i<j$ and in the case they have the same color, we check that we have \textit{cross}(i,j) is \textit{false}. That last verification is obviously in $\mathcal{O}(m^2)$
+\\
+
+We modified the class solution: we changed the attribute \textit{instance} so that it represents the instance itself not the id. 
+\section{Experimental results and time benchmarks}
+We managed to run our algorithm on all the inputs except \verb|sqrpecn30017.instance.json| because of a heap space error. We tried to increase the memory to its maximum : 2 GB, but it the error message still occurred.
+
+Here are some extracts of the results obtained on three of the input graphs.
+
+\subsection{Tiny10}
+The console output shows that all the algorithms runs in less than a second for this graph. 
+\begin{lstlisting}
+Reading JSON input file: ./instances/small.json...ok
+	name: tiny10
+	number of vertices: 6
+	number of edges: 10
+
+Temps de lecture de l'input json et création de l'instance : 0s
+Temps de création du dual : 0s
+Temps de coloration : 0s
+Temps de création de la solution : 0s
+Temps total d'execution de l'algorithme (run) : 0s
+Temps de vérification de la solution : 0s
+Temps de création de l'output json : 0s
+\end{lstlisting}
+
+For this graph, we also show the complete solution that we found, since it is easily displayable (it is not the case for the other inputs). We see that even for this input, the coloration algorithm isn't optimal, since there exists a solution using only two colors.
+
+\begin{myjs}
+{
+	"type": "Solution_CGSHOP2022",
+	"instance": "tiny10",
+	"num_colors": 3,
+	"colors": [0, 0, 0, 0, 1, 0, 0, 2, 2, 0]
+}
+\end{myjs}
+
+$$ \boxed{\text{The number of colors is 3.} } $$
+
+\subsection{sqrp7730}
+\begin{lstlisting}
+Reading JSON input file: ./instances/sqrp7730.instance.json...ok
+Name of the input instance: sqrp7730
+Reading coordinates...done
+Reading edges...done (size=7730)
+	name: sqrp7730
+	number of vertices: 306
+	number of edges: 7730
+Input instance loaded from file
+------------------
+Instance of Minimum Partition problem:
+	number of vertices=306
+	number of edges=7730
+	bounding box= [10, 99930]x[38, 99822]
+
+Temps de lecture de l'input json et création de l'instance : 0s
+Temps de création du dual : 9s
+Temps de coloration : 0s
+Temps de création de la solution : 0s
+Temps total d'execution de l'algorithme (run) : 9s
+Temps de vérification de la solution : 0s
+Solution to the input instance: sqrp7730
+	number of sub-graphs (number of colors): 204
+Saving solution to Json file (output_sqrp7730.json)... done
+Checking output format (JSON file): output_sqrp7730.json
+	Name of the output instance (sqrp7730): ok
+	Checking colors...ok
+Temps de création de l'output json : 0s
+\end{lstlisting}
+
+$$ \boxed{\text{The number of colors is 204.} } $$
+\subsection{visp26405}
+\begin{lstlisting}
+Reading JSON input file: ./instances/visp26405.instance.json...ok
+Name of the input instance: visp26405
+Reading coordinates...done
+Reading edges...done (size=26405)
+	name: visp26405
+	number of vertices: 729
+	number of edges: 26405
+Input instance loaded from file
+------------------
+Instance of Minimum Partition problem:
+	number of vertices=729
+	number of edges=26405
+	bounding box= [3511316, 7770207]x[7834552, 12149185]
+
+Temps de lecture de l'input json et création de l'instance : 0s
+Temps de création du dual : 108s
+Temps de coloration : 0s
+Temps de création de la solution : 0s
+Temps total d'execution de l'algorithme (run) : 108s
+Temps de vérification de la solution : 2s
+Solution to the input instance: visp26405
+	number of sub-graphs (number of colors): 165
+Saving solution to Json file (output_visp26405.json)... done
+Checking output format (JSON file): output_visp26405.json
+	Name of the output instance (visp26405): ok
+	Checking colors...ok
+Temps de création de l'output json : 0s
+\end{lstlisting}
+
+$$ \boxed{\text{The number of colors is 165.} } $$
+
+
+\subsection{Conclusion}
+\textbf{Remark} We conclude from the time benchmarks, that the most costly operation is to create the dual Graph H. Furthermore, from the analysis of the graph Tiny10, we see that the greedy algorithm is not optimal ( 2 colors are sufficient). Consequently it is clearly conceivable (even though we couldn't do it because of time restriction) to use a better vertex-coloring algorithm, in the sense that it is more likely to use less different colors for the coloration of the graph, such as the DSATUR algorithm.
+
+\textbf{Edit 1} We changed the implementation of the adjacency list for the dual graph from \verb|LinkedList<Integer>[]| to \verb|ArrayList<Integer>[]|. As opposed to the former, the latter is not doubly linked, which saves a lot of heap space and solved the heap size problem that we faced to compute a solution for the biggest instance.
+
+\textbf{Edit 2} We have now implemented the DSATUR algorithm for coloring, and it gives way better resuts.
+\begin{table}[H]
+\centering
+\begin{tabular}{l|c|c|c}
+  Instance      & Number of colors with greedy & With DSATUR & Ratio\\
+  \hline
+  \verb|small|         & 3   & 2   & .67 \\
+  \verb|vispecn2518|   & 99  & 76  & .77 \\
+  \verb|rvispecn2615|  & 66  & 51  & .77 \\
+  \verb|sqrpecn3020|   & 200 & 162 & .81 \\
+  \verb|reecn3382|     & 146 & 105 & .71 \\
+  \verb|rsqrp4641|     & 150 & 114 & .76 \\
+  \verb|rvisp5013|     & 101 & 78  & .77 \\
+  \verb|sqrp7730|      & 204 & 148 & .72 \\
+  \verb|vispecn26025|  & 403 & 313 & .78 \\
+  \verb|visp26405|     & 165 & 139 & .84 \\
+  \verb|sqrpecn30017|  & 695 & 517 & .74 \\
+\end{tabular}
+\caption{Comparison of the results given by the greedy and the DSATUR algorithms.}
+\end{table}
+
+
+\end{document}
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-command-extra-options: "-shell-escape"
+%%% TeX-master: t
+%%% End:
