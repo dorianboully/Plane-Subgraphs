@@ -11,7 +11,7 @@
 
 # What
 
-This project implements a solution to the problem of finding a partition of a geometric graph (eg. a graph whose vertices are points of \(\mathbb{Z}^2\) and whose edges are represented by the segment between their endpoints) into subgraphs containing no crossing edges. Of course there is always the trivial solution that consists in putting each vertex in a different subgraph, so the goal is to find a partition having a minimal number of classes.
+This project implements a solution to the problem of finding a partition of a geometric graph (eg. a graph whose vertices are points of $Z^2$ and whose edges are represented by the segment between their endpoints) into subgraphs containing no crossing edges. Of course there is always the trivial solution that consists in putting each vertex in a different subgraph, so the goal is to find a partition having a minimal number of classes.
 
 This problem was given at the *Fourth Computational Geometry Challenge*. For more information, visit the website of the [CG:Shop 2022](https://cgshop.ibr.cs.tu-bs.de/competition/cg-shop-2022/#problem-description).
 
